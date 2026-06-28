@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لعبة قوس | Qaws AI Game</title>
+  <!-- Google Fonts - Arabian Theme -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;900&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Ambient background elements -->
+  <div class="ambient-glow bg-glow-1"></div>
+  <div class="ambient-glow bg-glow-2"></div>
+  <div class="ambient-glow bg-glow-3"></div>
+  <!-- Sand particles overlay -->
+  <div class="sand-particles"></div>
+
+  <!-- Toast notifications -->
+  <div id="toast-container"></div>
+
+  <!-- Main Container -->
+  <div id="game-app" class="app-container">
+
+    <!-- SCREEN 1: ENTRY & LOGIN -->
+    <section id="screen-entry" class="card glass-card screen-section active">
+      <div class="brand">
+        <img src="qaws_logo.png" alt="شعار لعبة قوس" class="brand-logo-img">
+      </div>
+
+      <div class="form-group">
+        <label for="input-nickname">اسم اللاعب (اللقب):</label>
+        <input type="text" id="input-nickname" placeholder="اكتب اسمك هنا..." maxlength="15" autocomplete="off">
+      </div>
+
+      <!-- Action Tabs -->
+      <div class="entry-tabs">
+        <button id="tab-create" class="tab-btn active">إنشاء غرفة</button>
+        <button id="tab-join" class="tab-btn">الانضمام لغرفة</button>
+      </div>
+
+      <!-- Tab Content 1: Create Room -->
+      <div id="tab-content-create" class="tab-pane active">
+        <div class="form-group">
+          <label for="input-create-name">اسم الغرفة:</label>
+          <input type="text" id="input-create-name" placeholder="مثال: تحدي الأساطير..." autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label for="input-create-password">كلمة المرور (اختياري):</label>
+          <input type="password" id="input-create-password" placeholder="اتركها فارغة لجعلها عامة..." autocomplete="off">
+        </div>
+        <button id="btn-create-room" class="btn btn-primary btn-large">
+          <span>🏕️</span> تأسيس خيمة المبارزة
+        </button>
+      </div>
+
+      <!-- Tab Content 2: Join Room -->
+      <div id="tab-content-join" class="tab-pane">
+        <div class="form-group">
+          <label for="input-join-code">رمز الغرفة (5 أحرف):</label>
+          <input type="text" id="input-join-code" class="code-input" placeholder="مثال: XY78Z" maxlength="5" autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label for="input-join-password">كلمة المرور (إن وجدت):</label>
+          <input type="password" id="input-join-password" placeholder="أدخل كلمة مرور الغرفة..." autocomplete="off">
+        </div>
+        <button id="btn-join-room" class="btn btn-secondary btn-large">
+          انضمام الآن
+        </button>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: WAITING LOBBY -->
+    <section id="screen-lobby" class="card glass-card screen-section">
+      <div class="lobby-header">
+        <div class="lobby-title-area">
+          <h2 id="lobby-room-title">خيمة القيادة</h2>
+          <div class="room-share">
+            <span>رمز الدخول:</span>
+            <span id="label-room-code" class="room-code-tag">-----</span>
+            <button id="btn-copy-link" class="btn-small">نسخ رابط الدعوة 📋</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lobby Layout: Players, Chat, Settings, Profile & Shop -->
+      <div class="lobby-grid">
+        
+        <!-- Left Side: Players List & Chat -->
+        <div class="lobby-main-side">
+          
+          <!-- Players Column -->
+          <div class="lobby-card glass-panel">
+            <h3>⚔️ الفرسان المتواجدون (<span id="player-count">0</span>)</h3>
+            <div id="lobby-players-list" class="players-list-grid">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <!-- Lobby Chat -->
+          <div class="lobby-card glass-panel chat-panel">
+            <h3>📜 مجلس الحوار</h3>
+            <div id="lobby-chat-box" class="chat-message-box">
+              <!-- Chat logs -->
+            </div>
+            <div class="chat-input-area">
+              <input type="text" id="input-chat-msg" placeholder="اكتب رسالة للجميع..." autocomplete="off">
+              <button id="btn-send-chat" class="btn btn-primary btn-small">إرسال</button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right Side: Navigation Tabs for Host Settings, Shop, Profile -->
+        <div class="lobby-tabs-side">
+          
+          <div class="lobby-side-nav">
+            <button id="nav-btn-settings" class="nav-tab-btn active">⚙️ إعدادات النزال</button>
+            <button id="nav-btn-profile" class="nav-tab-btn">🛡️ صحيفة الفارس</button>
+            <button id="nav-btn-shop" class="nav-tab-btn">🏪 سوق التجار</button>
+          </div>
+
+          <!-- Panel 1: Host Settings -->
+          <div id="panel-settings" class="lobby-tab-content active">
+            <h3>خيارات النزال</h3>
+
+            <div class="settings-group">
+              <label>وقت الإجابة (ثوانٍ):</label>
+              <div class="range-display">
+                <input type="range" id="setting-answer-time" min="3" max="20" value="10" step="1">
+                <span id="display-answer-time" class="badge">10 ثوانٍ</span>
+              </div>
+            </div>
+
+            <div class="settings-group">
+              <label>عدد الجولات:</label>
+              <div class="range-display">
+                <input type="range" id="setting-rounds" min="3" max="15" value="5" step="1">
+                <span id="display-rounds" class="badge">5 جولات</span>
+              </div>
+            </div>
+
+            <div class="settings-group">
+              <label>النقاط المطلوبة للفوز:</label>
+              <div class="range-display">
+                <input type="range" id="setting-points-to-win" min="5" max="50" value="15" step="1">
+                <span id="display-points-to-win" class="badge">15 نقطة</span>
+              </div>
+            </div>
+
+            <div class="settings-group">
+              <label for="setting-difficulty">مستوى الصعوبة:</label>
+              <select id="setting-difficulty" class="input-select">
+                <option value="easy">سهل (يقبل الأخطاء الكبيرة)</option>
+                <option value="medium" selected>متوسط (تحقق طبيعي)</option>
+                <option value="hard">صعب (تحقق دقيق)</option>
+                <option value="expert">خبير (دقة 100% وبدون أخطاء)</option>
+              </select>
+            </div>
+
+
+            <div class="settings-group">
+              <label>التصنيفات المتاحة في المباراة (اختر تصنيفاً أو أكثر):</label>
+              <div class="categories-selection-container">
+                <div class="categories-header-actions">
+                  <button id="btn-select-all-cats" class="btn-small">تحديد الكل ✅</button>
+                  <button id="btn-clear-all-cats" class="btn-small">إلغاء الكل ❌</button>
+                </div>
+                <div id="categories-checkbox-list" class="categories-checkbox-grid">
+                  <!-- Dynamically populated in app.js -->
+                </div>
+              </div>
+            </div>
+
+            <div class="settings-notice host-only-message">
+              <p>⚡ يمكن فقط لمضيف الغرفة تعديل هذه الإعدادات.</p>
+            </div>
+          </div>
+
+          <!-- Panel 2: Player Profile -->
+          <div id="panel-profile" class="lobby-tab-content">
+            <div class="profile-card">
+              <div class="profile-avatar-display" id="profile-avatar-frame">
+                <span id="profile-avatar-char">؟</span>
+              </div>
+              <h3 id="profile-name">اسم اللاعب</h3>
+              
+              <div class="level-progress-area">
+                <div class="level-badge">مستوى <span id="profile-level">1</span></div>
+                <div class="xp-bar-container">
+                  <div id="profile-xp-bar" class="xp-bar-fill" style="width: 0%;"></div>
+                </div>
+                <div class="xp-text"><span id="profile-xp-current">0</span> / <span id="profile-xp-next">100</span> XP</div>
+              </div>
+
+              <div class="profile-stats-grid">
+                <div class="stat-box">
+                  <span class="stat-val" id="profile-wins">0</span>
+                  <span class="stat-lbl">انتصارات</span>
+                </div>
+                <div class="stat-box">
+                  <span class="stat-val" id="profile-games">0</span>
+                  <span class="stat-lbl">مباريات</span>
+                </div>
+                <div class="stat-box">
+                  <span class="stat-val" id="profile-coins-display">0</span>
+                  <span class="stat-lbl">عملة ذهبية 🪙</span>
+                </div>
+              </div>
+
+              <div class="achievements-section">
+                <h4>🏅 الإنجازات والوسام</h4>
+                <div id="achievements-list" class="badges-grid">
+                  <!-- Dynamically generated list -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 3: Cosmetics Shop -->
+          <div id="panel-shop" class="lobby-tab-content">
+            <div class="shop-header-coins">
+              <span>رصيدك الحالي:</span>
+              <strong id="shop-user-coins">0</strong> <span class="coin-symbol">🪙</span>
+            </div>
+
+            <div class="shop-category">
+              <h4>🎯 أشكال مؤشر السهم</h4>
+              <div class="shop-items-grid" id="shop-arrows-list">
+                <!-- Arrow skins -->
+              </div>
+            </div>
+
+            <div class="shop-category">
+              <h4>🖼️ إطارات الملف الشخصي</h4>
+              <div class="shop-items-grid" id="shop-frames-list">
+                <!-- Frame skins -->
+              </div>
+            </div>
+
+            <div class="shop-category">
+              <h4>🌌 خلفيات الحساب الشخصي</h4>
+              <div class="shop-items-grid" id="shop-bg-list">
+                <!-- Background skins -->
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="lobby-footer">
+        <button id="btn-start-game" class="btn btn-success btn-large" disabled>
+          ⚔️ ابدأ النزال الآن
+        </button>
+      </div>
+    </section>
+
+    <!-- QUESTION MODAL OVERLAY: Appears for all players when wheel stops -->
+    <div id="question-modal-overlay" class="question-modal-overlay" style="display:none;">
+      <div class="question-modal-box glass-card">
+        <!-- Fahman avatars on sides -->
+        <div class="modal-fahman-row">
+          <img src="fahman.png" class="modal-fahman-img modal-fahman-left" alt="فهمان">
+          <div class="modal-question-center">
+            <div class="modal-badges-row">
+              <span id="modal-effect-badge" class="badge">سؤال عادي</span>
+              <span id="modal-letter-badge" class="badge badge-letter">الحرف المطلوب: جاري التحميل...</span>
+            </div>
+            <h2 id="modal-question-text">جاري تحميل السؤال...</h2>
+            <p class="modal-answerer-label">الفارس المجيب: <strong id="modal-answerer-name">---</strong></p>
+            <div class="modal-countdown-bar">
+              <div id="modal-countdown-text" class="modal-countdown-number">15</div>
+              <p class="modal-countdown-label">ثانية للإجابة</p>
+            </div>
+          </div>
+          <img src="fahman.png" class="modal-fahman-img modal-fahman-right" alt="فهمان">
+        </div>
+
+        <!-- Active player answer form (only shown to active player) -->
+        <div id="modal-answer-form" class="modal-answer-form" style="display:none;">
+          <div class="form-group">
+            <input type="text" id="modal-answer-input" placeholder="اكتب إجابتك هنا..." autocomplete="off" class="modal-answer-input">
+          </div>
+          <div class="modal-btns-row">
+            <button id="modal-btn-mic" class="btn btn-secondary">🎙️ انطق بالصوت</button>
+            <button id="modal-btn-submit" class="btn btn-primary btn-large">إرسال الإجابة ✅</button>
+          </div>
+        </div>
+
+        <!-- Spectator message (shown to non-active players) -->
+        <div id="modal-spectator-msg" class="modal-spectator-msg" style="display:none;">
+          <p>👁️ أنت في وضع المشاهدة — بانتظار إجابة الفارس!</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN 3: GAMEPLAY SCREEN -->
+    <section id="screen-game" class="screen-section">
+      
+      <!-- Top Scorebar -->
+      <div class="game-header glass-card">
+        <div class="header-info">
+          <span class="game-tag">الجولة: <strong id="game-current-round">1/5</strong></span>
+          <span class="game-tag">الهدف: <strong id="game-points-target">15</strong></span>
+        </div>
+        <div class="active-turn-wrapper">
+          <span>اللاعب النشط للتدوير:</span>
+          <span id="game-active-turn-name" class="active-player-name text-glow">---</span>
+        </div>
+        <button id="btn-quit-game" class="btn btn-danger btn-small">انسحاب ⚔️</button>
+      </div>
+
+      <!-- Main Game Board -->
+      <div class="game-layout">
+        
+        <!-- Left Side: Interactive Area -->
+        <div class="interactive-column">
+          
+          <!-- STAGE 1: SPINNING WHEEL -->
+          <div id="stage-spinning" class="stage-container active">
+            <div class="wheel-outer-wrapper">
+              <!-- Sword Pointer/Indicator -->
+              <div class="wheel-pointer-container">
+                <div id="wheel-pointer" class="arrow-indicator sword-pointer"></div>
+              </div>
+              <!-- Spinning Wheel (Canvas or CSS Grid) -->
+              <div id="wheel-canvas-container" class="wheel-canvas-box">
+                <canvas id="wheel-canvas" width="400" height="400"></canvas>
+              </div>
+            </div>
+
+            <div class="spin-actions">
+              <p class="stage-instructions">بانتظار الفارس ليوقف عجلة القدر ويختار تحديه...</p>
+              <button id="btn-stop-arrow" class="btn btn-primary btn-large btn-pulse-neon" disabled>
+                🗡️ أوقف العجلة واختر تحديك
+              </button>
+            </div>
+          </div>
+
+          <!-- STAGE 2: BUZZING & QUESTIONS -->
+          <div id="stage-buzzing" class="stage-container">
+            
+            <div class="question-display-card glass-panel" id="question-panel">
+              <span id="question-effect-badge" class="badge badge-effect-normal">سؤال عادي</span>
+              <h2 id="question-text">دولة تبدأ بحرف السين</h2>
+              <p class="letter-instruction">اكتب إجابتك أو انطقها فور ضغط زر البزر!</p>
+            </div>
+
+            <!-- Buzz Phase: buzzer button and timer -->
+            <div class="buzz-action-area">
+              <div class="buzzer-timer-container">
+                <svg class="buzzer-svg" viewBox="0 0 100 100">
+                  <circle class="buzzer-bg" cx="50" cy="50" r="45"></circle>
+                  <circle id="buzzer-progress" class="buzzer-bar" cx="50" cy="50" r="45" stroke-dasharray="283" stroke-dashoffset="0"></circle>
+                </svg>
+                <div id="buzzer-timer-text" class="buzzer-timer-number">10</div>
+              </div>
+
+              <button id="btn-buzz" class="buzzer-btn">
+                <span class="buzzer-inner">هجوم! ⚔️</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- STAGE 3: ANSWERING TIME -->
+          <div id="stage-answering" class="stage-container">
+            <!-- Fahman Question Card in center of screen -->
+            <div class="fahman-question-card glass-panel">
+              <img src="fahman.png" class="fahman-img fahman-left" alt="فهمان">
+              <div class="fahman-question-content">
+              <div class="modal-badges-row">
+                <span id="answering-effect-badge" class="badge">سؤال عادي</span>
+                <span id="answering-letter-badge" class="badge badge-letter">الحرف المطلوب: جاري التحميل...</span>
+              </div>
+              <h2 id="answering-question-text">جاري تحميل السؤال...</h2>
+              <p id="answering-instruction" class="letter-instruction">جاوب الآن لتفوز بالنقاط!</p>
+              </div>
+              <img src="fahman.png" class="fahman-img fahman-right" alt="فهمان">
+            </div>
+
+            <div class="answer-display-header glass-panel">
+              <span class="answering-title">الفارس المجيب: <strong id="answering-player-name">---</strong></span>
+              <div id="answer-countdown" class="answering-countdown">10</div>
+            </div>
+
+            <!-- Active Player Answering Block -->
+            <div class="answer-form glass-panel" id="active-answering-form">
+              <div class="form-group" id="answer-inputs-block">
+                <label for="input-answer-text">أدخل إجابتك بسرعة:</label>
+                <input type="text" id="input-answer-text" placeholder="اكتب إجابتك هنا..." autocomplete="off">
+              </div>
+
+              <div class="voice-verification-area">
+                <button id="btn-mic-answer" class="btn btn-secondary">
+                  🎙️ انطق الإجابة بالصوت
+                </button>
+                <div id="voice-wave" class="speech-wave-bars">
+                  <span></span><span></span><span></span><span></span><span></span>
+                </div>
+                <div id="voice-status">اضغط على المايك للنطق باللغة العربية...</div>
+              </div>
+
+              <button id="btn-submit-answer" class="btn btn-success btn-large">
+                إرسال الإجابة ✅
+              </button>
+            </div>
+
+            <!-- Spectator Block (Shown to observers) -->
+            <div class="answer-form glass-panel spectator-block" id="spectator-answering-block" style="display: none;">
+              <div class="spectator-message-box">
+                <div class="spectator-icon">👁️⚔️</div>
+                <h3>أنت في وضع المشاهدة حالياً</h3>
+                <p>بانتظار قيام الفارس <strong id="spectator-active-player-name">---</strong> بالإجابة على تحدي فهمان قبل انتهاء الوقت!</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right Side: Sidebar Players & Logs -->
+        <div class="sidebar-column">
+          
+          <!-- Live Scoreboard -->
+          <div class="sidebar-card glass-panel">
+            <h3>🏆 ترتيب الفرسان</h3>
+            <div id="game-scoreboard" class="scoreboard-container">
+              <!-- Filled dynamically -->
+            </div>
+          </div>
+
+          <!-- Logs -->
+          <div class="sidebar-card glass-panel log-panel">
+            <h3>📜 سجل المعركة</h3>
+            <div id="game-logs" class="log-container">
+              <!-- Logs dynamic -->
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- SCREEN 4: GAME OVER -->
+    <section id="screen-gameover" class="card glass-card screen-section">
+      <div class="gameover-header">
+        <div class="trophy-glow">👑</div>
+        <h2>انتهت المعركة!</h2>
+        <p class="subtitle" id="gameover-reason">تُوِّج البطل وسُطِّر النصر في سجلات الفرسان</p>
+      </div>
+
+      <div class="standings-box glass-panel">
+        <h3>الترتيب النهائي</h3>
+        <div id="gameover-standings-list" class="scoreboard-container">
+          <!-- Standings -->
+        </div>
+      </div>
+
+      <div class="gameover-actions">
+        <button id="btn-restart-game" class="btn btn-success btn-large">
+          🔄 العودة لخيمة القيادة
+        </button>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Include Socket.io Client -->
+  <script src="/socket.io/socket.io.js"></script>
+  <!-- Main Client Script -->
+  <script src="app.js"></script>
+</body>
+</html>
